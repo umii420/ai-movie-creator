@@ -88,78 +88,31 @@
 <main class="home-main">
 
 
-<!-- =================================
-     SEARCH BAR
-================================= -->
-
-<section class="home-search-section">
-
-    <div class="home-search-box">
-
-        <i class="fa-solid fa-magnifying-glass"></i>
-
-        <input
-            type="search"
-            id="titanSearch"
-            placeholder="Search videos, movies, creators..."
-        >
-
-        <button type="button" aria-label="Search">
-            <i class="fa-solid fa-arrow-right"></i>
-        </button>
-
-    </div>
-
+<!-- React-powered TITAN discovery experience -->
+<section class="titan-react-discovery" aria-label="Discover TITAN content">
+  <div id="titan-react-discovery-root">
+    <div class="titan-react-loading">Preparing your TITAN discovery experience…</div>
+  </div>
 </section>
-
-
-<!-- =================================
-     CATEGORY CATALOG
-================================= -->
-
-<section class="category-section">
-
-    <div class="category-list">
-
-        <button class="category-chip active" data-category="all">
-            All
-        </button>
-
-        <button class="category-chip" data-category="movies">
-            <i class="fa-solid fa-film"></i>
-            Movies
-        </button>
-
-        <button class="category-chip" data-category="music">
-            <i class="fa-solid fa-music"></i>
-            Music
-        </button>
-
-        <button class="category-chip" data-category="gaming">
-            <i class="fa-solid fa-gamepad"></i>
-            Gaming
-        </button>
-
-        <button class="category-chip" data-category="travel">
-            <i class="fa-solid fa-plane"></i>
-            Travel
-        </button>
-
-        <button class="category-chip" data-category="news">
-            <i class="fa-solid fa-newspaper"></i>
-            News
-        </button>
-
-        <button class="category-chip" data-category="ai">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-            AI Videos
-        </button>
-
-    </div>
-
-</section>
-
-
+<style>
+.titan-react-discovery{padding:28px 0 22px}
+.titan-react-panel{max-width:920px;margin:0 auto}
+.titan-react-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.titan-react-kicker{margin:0 0 5px;color:#c8a7ff;font-size:10px;font-weight:800;letter-spacing:2px}
+.titan-react-heading h2{margin:0;color:#fff;font:700 clamp(21px,4vw,28px)/1.2 'Space Grotesk',sans-serif}
+.titan-react-count{color:#a8a8b8;font-size:11px;white-space:nowrap}
+.titan-react-search{height:56px;display:flex;align-items:center;gap:12px;padding:0 15px;border:1px solid rgba(178,139,255,.28);border-radius:16px;background:linear-gradient(110deg,#151321,#101018);box-shadow:0 12px 36px #0003}
+.titan-react-search>i{color:#c4a2ff}
+.titan-react-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#fff;font:500 14px 'Plus Jakarta Sans',sans-serif}
+.titan-react-search input::placeholder{color:#858494}
+.titan-react-clear{border:1px solid #ffffff20;border-radius:10px;padding:7px 10px;background:#ffffff0d;color:#ddd;font-size:11px;cursor:pointer}
+.titan-react-categories{display:flex;gap:9px;overflow-x:auto;padding:13px 1px 4px;scrollbar-width:none}
+.titan-react-categories::-webkit-scrollbar{display:none}
+.titan-react-chip{flex:0 0 auto;border:1px solid #ffffff18;border-radius:30px;padding:9px 15px;background:#ffffff08;color:#c8c7d2;font:600 11px 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.titan-react-chip[aria-pressed="true"]{background:#c5a0ff;color:#160f22;border-color:#c5a0ff;box-shadow:0 5px 18px #a66bff30}
+.titan-react-loading{padding:18px;color:#aaa;font-size:13px}
+@media(max-width:600px){.titan-react-discovery{padding-top:20px}.titan-react-heading{align-items:center}.titan-react-count{font-size:10px}}
+</style>
 <!-- =================================
      FEATURED CINEMATIC VIDEOS
 ================================= -->
@@ -711,57 +664,100 @@
 
 
 <script>
-/* Lightweight local catalogue search and category filtering. */
+/* React powers the Home discovery search and category state. */
 (() => {
-  const input = document.getElementById("titanSearch");
-  const searchButton = document.querySelector(".home-search-box button");
-  const chips = [...document.querySelectorAll(".category-chip")];
-  const cards = [...document.querySelectorAll(".featured-card,.recommended-card,.short-card")];
-  if (!input || !cards.length) return;
+  const rootNode = document.getElementById("titan-react-discovery-root");
+  if (!rootNode || rootNode.dataset.reactMounted === "true") return;
 
-  document.querySelectorAll(".short-card").forEach(card => {
-    if (card.dataset.category) return;
-    const title = (card.querySelector("h3")?.textContent || "").toLowerCase();
-    card.dataset.category = title.includes("teri") ? "music" : title.includes("racing") ? "gaming" : "movies";
+  const load = (src) => new Promise((resolve, reject) => {
+    const existing = [...document.scripts].find(s => s.src === src);
+    if (existing && (existing.dataset.loaded === "true" || window.React && window.ReactDOM)) return resolve();
+    const script = existing || document.createElement("script");
+    if (!existing) { script.src = src; script.async = true; }
+    script.addEventListener("load", () => { script.dataset.loaded = "true"; resolve(); }, { once: true });
+    script.addEventListener("error", () => reject(new Error("React library failed to load")), { once: true });
+    if (!existing) document.head.appendChild(script);
+    else if (window.React && window.ReactDOM) resolve();
   });
 
-  let category = "all";
-  const apply = () => {
-    const term = input.value.trim().toLowerCase();
-    let visible = 0;
-    cards.forEach(card => {
-      const text = (card.textContent || "").toLowerCase();
-      const matchesText = !term || text.includes(term);
-      const matchesCategory = category === "all" || card.dataset.category === category;
-      card.hidden = !(matchesText && matchesCategory);
-      if (!card.hidden) visible++;
-    });
-    let empty = document.getElementById("titan-search-empty");
-    if (!empty) {
-      empty = document.createElement("p");
-      empty.id = "titan-search-empty";
-      empty.className = "muted";
-      empty.setAttribute("role", "status");
-      empty.textContent = "No videos found. Try another search.";
-      document.querySelector(".home-main")?.append(empty);
+  Promise.all([
+    load("https://unpkg.com/react@18.3.1/umd/react.production.min.js"),
+    load("https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js")
+  ]).then(() => {
+    if (!window.React || !window.ReactDOM) throw new Error("React did not initialize");
+    const h = React.createElement;
+    const categories = [
+      ["all", "For You"], ["movies", "Movies"], ["music", "Music"],
+      ["gaming", "Gaming"], ["travel", "Travel"], ["news", "News"], ["ai", "AI Videos"]
+    ];
+
+    function Discovery() {
+      const [query, setQuery] = React.useState("");
+      const [category, setCategory] = React.useState("all");
+      const [count, setCount] = React.useState(0);
+
+      React.useEffect(() => {
+        const cards = [...document.querySelectorAll(".featured-card,.recommended-card,.short-card")];
+        cards.forEach(card => {
+          if (!card.dataset.category && card.classList.contains("short-card")) {
+            const title = (card.querySelector("h3")?.textContent || "").toLowerCase();
+            card.dataset.category = title.includes("teri") ? "music" : title.includes("racing") ? "gaming" : "movies";
+          }
+        });
+        const term = query.trim().toLowerCase();
+        let visible = 0;
+        cards.forEach(card => {
+          const matchesText = !term || (card.textContent || "").toLowerCase().includes(term);
+          const matchesCategory = category === "all" || card.dataset.category === category;
+          card.hidden = !(matchesText && matchesCategory);
+          if (!card.hidden) visible++;
+        });
+        setCount(visible);
+        let empty = document.getElementById("titan-search-empty");
+        if (!empty) {
+          empty = document.createElement("p");
+          empty.id = "titan-search-empty";
+          empty.setAttribute("role", "status");
+          empty.style.cssText = "padding:14px 2px;color:#aaa;font-size:13px";
+          empty.textContent = "No videos found. Try another search or category.";
+          document.querySelector(".home-main")?.append(empty);
+        }
+        empty.hidden = visible > 0;
+      }, [query, category]);
+
+      return h("div", { className: "titan-react-panel" },
+        h("div", { className: "titan-react-heading" },
+          h("div", null,
+            h("p", { className: "titan-react-kicker" }, "DISCOVER YOUR NEXT FAVORITE"),
+            h("h2", null, "Explore TITAN")
+          ),
+          h("span", { className: "titan-react-count", "aria-live": "polite" }, count + " videos")
+        ),
+        h("label", { className: "titan-react-search" },
+          h("i", { className: "fa-solid fa-magnifying-glass", "aria-hidden": "true" }),
+          h("input", {
+            type: "search", value: query, placeholder: "Search videos, movies, creators…",
+            "aria-label": "Search TITAN videos",
+            onChange: event => setQuery(event.target.value)
+          }),
+          query ? h("button", { className: "titan-react-clear", type: "button", onClick: () => setQuery("") }, "Clear") : null
+        ),
+        h("div", { className: "titan-react-categories", role: "group", "aria-label": "Filter by category" },
+          ...categories.map(([value, label]) => h("button", {
+            key: value, type: "button", className: "titan-react-chip",
+            "aria-pressed": category === value,
+            onClick: () => setCategory(value)
+          }, label))
+        )
+      );
     }
-    empty.hidden = visible > 0;
-  };
 
-  input.addEventListener("input", apply);
-  input.addEventListener("keydown", event => {
-    if (event.key === "Enter") { event.preventDefault(); apply(); }
+    ReactDOM.createRoot(rootNode).render(h(Discovery));
+    rootNode.dataset.reactMounted = "true";
+  }).catch(error => {
+    console.error("TITAN React discovery:", error);
+    rootNode.innerHTML = '<div class="titan-react-loading">Search is temporarily unavailable. You can still browse all TITAN sections below.</div>';
   });
-  searchButton?.addEventListener("click", apply);
-  chips.forEach(chip => chip.addEventListener("click", () => {
-    category = chip.dataset.category || "all";
-    chips.forEach(item => {
-      const active = item === chip;
-      item.classList.toggle("active", active);
-      item.setAttribute("aria-pressed", String(active));
-    });
-    apply();
-  }));
 })();
 </script>
 
