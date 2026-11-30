@@ -1,0 +1,30 @@
+name: React Pilot CI
+
+on:
+  push:
+    paths:
+      - "react-pilot/**"
+      - ".github/workflows/react-pilot-ci.yml"
+  pull_request:
+    paths:
+      - "react-pilot/**"
+      - ".github/workflows/react-pilot-ci.yml"
+
+jobs:
+  build:
+    name: TypeScript and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: react-pilot
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Check TypeScript and build app
+        run: npm run build
