@@ -261,3 +261,49 @@ body.titan-home-view .titan-react-discovery {
   background:#fff!important;
   border-bottom:1px solid #ededed!important;
 }
+
+
+/* HEADER CREATE CONTROL — compact YouTube-style plus beside search */
+body.titan-home-view .titan-top-actions {
+  display:flex!important;align-items:center!important;gap:14px!important;
+}
+body.titan-home-view .titan-header-create {
+  position:relative!important;display:block!important;flex:0 0 auto!important;
+}
+body.titan-home-view .titan-header-plus {
+  list-style:none!important;display:grid!important;place-items:center!important;
+  width:42px!important;height:42px!important;border:0!important;border-radius:50%!important;
+  background:#f5f5f5!important;color:#171717!important;cursor:pointer!important;
+  font-size:23px!important;
+}
+body.titan-home-view .titan-header-plus::-webkit-details-marker {display:none!important}
+body.titan-home-view .titan-header-create[open] .upload-options {
+  position:absolute!important;z-index:1000!important;top:calc(100% + 12px)!important;
+  right:0!important;left:auto!important;bottom:auto!important;transform:none!important;
+  width:min(290px,88vw)!important;background:#fff!important;color:#171717!important;
+  border:1px solid #e7e7e7!important;box-shadow:0 14px 40px rgba(0,0,0,.14)!important;
+}
+body.titan-home-view .titan-header-create .upload-menu-title h3,
+body.titan-home-view .titan-header-create .upload-option,
+body.titan-home-view .titan-header-create .upload-option strong {color:#171717!important}
+body.titan-home-view .titan-header-create .upload-menu-title p,
+body.titan-home-view .titan-header-create .upload-option small {color:#737373!important}
+body.titan-home-view .titan-header-create .upload-option {border-color:#ededed!important}
+body.titan-home-view .titan-header-create .upload-option:hover {background:#f6f6f6!important}
+@media(max-width:700px) {
+  body.titan-home-view .titan-unified-nav>a.titan-nav-item {
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:center!important;gap:5px!important;min-height:64px!important;
+    text-decoration:none!important;font-size:12px!important;font-weight:500!important;
+  }
+  body.titan-home-view .titan-unified-nav>a.titan-nav-item i {
+    font-size:22px!important;line-height:1!important;
+  }
+  body.titan-home-view .titan-unified-nav>a.titan-nav-item span {
+    display:block!important;font-size:11px!important;line-height:1.2!important;
+    white-space:nowrap!important;
+  }
+  body.titan-home-view .titan-unified-nav>a.titan-nav-item[aria-label="AI Studio"] i {
+    font-size:21px!important;
+  }
+}
