@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
 
 const categories = ["For you", "Music", "Gaming", "Movies", "Technology"];
 
@@ -23,7 +24,7 @@ export default function Home() {
     });
   }, [activeCategory, searchQuery]);
 
-  function handleSearch(event: React.FormEvent<HTMLFormElement>) {
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice(searchQuery.trim() ? `Showing pilot results for “${searchQuery.trim()}”.` : "Enter a word to search the pilot videos.");
   }
